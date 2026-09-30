@@ -69,12 +69,13 @@ its checkpoint.
 ### Distil a large model into a small one
 
 The teacher scores the answers your corpus already has, and the student learns
-from those scores. Both must have the same vocabulary, which a family does not
-always share: Qwen2.5 3B and 0.5B do, 7B has a larger one and is refused with
-both sizes. The command follows every stage to the end:
+from those scores. Both must share a tokenizer, and the tokens are compared, not
+the size of the embedding matrix: Qwen2.5 7B and 0.5B share theirs, though the
+7B's matrix carries more rows of padding. The command follows every stage to
+the end:
 
 ```bash
-sudo diffuse-coordinator distill --teacher qwen2.5-3b --student qwen2.5-0.5b-instruct --as berichte-klein /srv/corpora/berichte.jsonl
+sudo diffuse-coordinator distill --teacher qwen2.5-7b --student qwen2.5-0.5b-instruct --as berichte-klein /srv/corpora/berichte.jsonl
 ```
 
 [`distill`](distill.md). With `--eval-suite berichte-test` the run ends by
@@ -86,7 +87,7 @@ Labelling is the expensive half, and its corpus is kept. After a failed or
 refused training stage, start at the student:
 
 ```bash
-sudo diffuse-coordinator distill --teacher qwen2.5-3b --student qwen2.5-0.5b-instruct --labelled-dataset berichte-labelled --as berichte-klein-2 /srv/corpora/berichte.jsonl
+sudo diffuse-coordinator distill --teacher qwen2.5-7b --student qwen2.5-0.5b-instruct --labelled-dataset berichte-labelled --as berichte-klein-2 /srv/corpora/berichte.jsonl
 ```
 
 [`distill`](distill.md). Not for a corpus labelled before 1.3.3 by a Granite,
