@@ -20,8 +20,8 @@ diffuse-coordinator model pull Qwen/Qwen2.5-3B-Instruct --as qwen2.5-3b
 
 ### 2. Get the student onto the deployment
 
-Nor does the student: it is about to be trained. It must have the teacher's
-vocabulary, which Qwen2.5 0.5B and 3B share.
+Nor does the student: it is about to be trained. It must share the teacher's
+tokenizer, which every Qwen2.5 does, 0.5B to 7B.
 
 ```bash
 diffuse-coordinator model pull Qwen/Qwen2.5-0.5B-Instruct --as qwen2.5-0.5b
@@ -270,10 +270,15 @@ creation.
 larger of the two and the one you would rather not hold in full precision, so
 this is usually what you want.
 
-**They must share a tokenizer.** Soft labels are indices into a vocabulary; a
-student with a different one would be trained against positions that mean
-something else to it. Refused at creation, with both vocabulary sizes, rather
-than discovered after a run that converged on nonsense.
+**They must share a tokenizer.** Soft labels are token ids; a student with
+another tokenizer would be trained against ids that mean other tokens to it.
+Refused at creation rather than discovered after a run that converged on
+nonsense. The tokens themselves are compared, at import, from the GGUF's table
+or the model's `tokenizer.json`: the size of the embedding matrix does not
+decide it, since the rows past a tokenizer's last token are padding. Qwen2.5 7B
+has 152064 rows and 0.5B 151936, for the same 151665 tokens, and the pair is
+accepted. A model imported without a tokenizer this build reads is compared by
+size alone, and a difference in size is then refused with that explained.
 
 The teacher does not need to be deployed. The labelling stage is an ordinary job
 and the machine running it fetches the teacher's weights the same way any node
