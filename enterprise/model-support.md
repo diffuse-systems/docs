@@ -69,6 +69,16 @@ as a pipeline. `--nodes N --allow-split` asks for a pipeline across exactly N
 machines even when one would hold it; `--nodes N` alone is refused, naming the
 missing flag.
 
+**Each machine gets a share in proportion to its memory**, the embeddings and
+the output head counted, and the biggest slice goes to the machine with the
+most. On 19 GiB and 27.5 GiB, a 7B in float32 is cut about 41 to 59.
+`model list` shows `whole_only` in its SPLIT column for every GGUF.
+
+A model that one machine holds goes to the fastest machine that holds it: the
+one measured fastest when the machines have served before, otherwise the one
+with the most cores, then the most free memory. The placement reason says
+which, and why.
+
 **A GGUF file is never split, on any number of machines.** The reason is
 mechanical rather than a policy: llama.cpp loads a model file as a whole, and a
 slice of a GGUF is not a GGUF. Asked to split one, the product refuses with the
@@ -124,6 +134,10 @@ answers correctly: ask it a question you know the answer to. An air-gapped site
 uses this path exclusively, and a model whose licence you accepted yourself
 arrives this way.
 
+**The licence** is the one the file states (`general.license` in a GGUF);
+otherwise, for a catalogue entry, the one its repository states; otherwise
+`model list` says `unknown`, because nobody stated one.
+
 Neither route makes the product fetch a URL a caller chose. The coordinator
 resolves a catalogue name against its own compiled-in table, which is what makes
 it acceptable for the machine holding a deployment's certificate authority to
@@ -149,7 +163,7 @@ rather not hold in full precision.
 
 | | |
 |---|---|
-| CPU | supported; the reference backend computes in float32 on a CPU, so a bfloat16 file doubles when it loads |
+| CPU | supported; the reference backend computes a bfloat16 or float16 file in bfloat16, at its size on disk, and a float32 file in float32. Measured against float32: half the memory, 1.5 to 1.8 times faster, the same most likely next token, greedy text that can part after a dozen tokens. `DIFFUSE_DTYPE=f32` on a node restores float32 there |
 | NVIDIA, whole model in VRAM | supported |
 | NVIDIA, partial offload | supported; the layers that fit go to the card, the rest stay in system memory |
 | Mixed CPU and GPU pipelines | supported; a pool of unlike machines is the case this product was built for |

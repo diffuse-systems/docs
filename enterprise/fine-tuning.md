@@ -93,13 +93,22 @@ One JSON object per line. Each object has a `messages` array, and each message
 has a `role` and a `content`, both strings. That is the entire format.
 
 ```json
-{"messages":[{"role":"user","content":"Wer leitet Diffuse Systems?"},{"role":"assistant","content":"Diffuse Systems wird von Christbowel geleitet."}]}
+{"messages":[{"role":"user","content":"Wann hat die Stadtbibliothek Auenfeld geöffnet?"},{"role":"assistant","content":"Die Stadtbibliothek Auenfeld hat dienstags bis freitags von 10 bis 19 Uhr und samstags von 10 bis 14 Uhr geöffnet. Sonntags und montags ist sie geschlossen."}]}
 ```
 
 A `system` message is allowed and goes first. More than one exchange in a row is
-allowed. `/var/lib/diffuse/datasets` is created at install with a working
-example and a README in it, so the format is a file you open rather than a
-paragraph you parse.
+allowed.
+
+**An example to start from.** `/var/lib/diffuse/datasets/example.jsonl` is
+fifty questions and answers, in German and English, about the Stadtbibliothek
+Auenfeld, a library that does not exist: its opening hours, fees, loan periods
+and services. A model cannot know any of it, so what a run teaches is plain to
+see. It is in [`dataset list`](./reference/cli/dataset-list.md) as `example`
+from the first start, beside a README on the format:
+
+```bash
+sudo diffuse-coordinator finetune qwen2.5-0.5b-instruct /var/lib/diffuse/datasets/example.jsonl
+```
 
 ::: tip What the trainer does with your rows
 Loss is computed over the whole rendered conversation, question included, not
@@ -180,19 +189,26 @@ about your data that this build cannot answer for you. Rank 8 for a fact, 32 or
 64 for a style or a domain.
 
 All of it is overridable: `--epochs`, `--rank`, `--alpha`, `--targets`,
-`--learning-rate`, `--batch`, `--max-seq-len`.
+`--learning-rate`, `--batch`, `--max-seq-len`. `--gradient-checkpointing`
+trades time for memory: about 40% of the activations, about 30% more time per
+step.
 
 ## Why LoRA and not full fine-tuning
 
 Not a staging convenience. On a park of ordinary machines, full fine-tuning does
 not work at all, and the reason is the network rather than the arithmetic.
 
+**A training run uses one machine in 1.4.0.** The model, its adapters and the
+activations of a step must fit on that machine; a model that only fits split
+over several machines can be served that way but not fine-tuned. LoRA
+pipelined over several machines is designed and not built.
+
 Both figures below are **network bytes per training step** for Qwen2.5-7B at
-batch 4, measured for design note 008:
+batch 4, computed for design note 008, and they are why the design is LoRA:
 
 | Per step, across the cluster | Bytes | On gigabit |
 |---|---:|---:|
-| LoRA, pipelined over four machines | **176 MB** | 1.6 s |
+| LoRA, pipelined over four machines (not built) | **176 MB** | 1.6 s |
 | Full fine-tuning, data-parallel | **30.4 GB** | **4.5 min** |
 
 Four and a half minutes of network for one step, before any computation. At

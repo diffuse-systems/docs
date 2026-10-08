@@ -19,6 +19,21 @@ The operator plane is bound only when it is configured, and a node's data
 listener only while that node holds a slice. A machine that is not computing
 listens on nothing.
 
+## Where they listen: private addresses and the loopback
+
+A listener configured on `0.0.0.0`, the default, binds the machine's private
+addresses and the loopback, **never a public address**. A cloud machine with a
+public and a private address is reached on the private one only, firewall or
+not. A machine with no private address listens on the loopback alone, and the
+install prints the line that changes it. To listen on every address, public
+ones included, say so: `listen_public = true` in `coordinator.toml`,
+`DIFFUSE_API_LISTEN_PUBLIC=1` in `api.env`, `data_listen_public = true` in
+`agent.toml`. An address configured explicitly is bound as written.
+
+When no firewall is active, `firewall status` and the install say so first, in
+one sentence: the addresses the ports listen on are then the only thing keeping
+them off the Internet.
+
 ## What each package opens, machine by machine
 
 Each package opens what its machine needs reachable when it is installed,
@@ -66,6 +81,13 @@ rules are written, and nothing else:** `10.0.0.0/8`, `172.16.0.0/12`,
 interface with a public address gets no rule, so on a machine that has one the
 ports are not on the Internet. A bridge on the machine, Docker's for instance, is
 a private network too.
+
+**A private network reached through a route counts.** Some clouds, Hetzner
+Cloud among them, give each machine a `/32` private address and reach the
+private network through a route. `local` reads the routes of the interfaces that
+hold a private address and lets in the private network they reach, for example
+`10.0.0.0/16 (enp7s0)`, not only the machine itself. `--from` naming a single
+address warns that it lets in only that machine.
 
 ```
 7443  control plane: heartbeats and slices, mTLS         from 192.168.178.0/24 (wlan0)

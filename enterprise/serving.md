@@ -137,11 +137,13 @@ Shown once, stored hashed. A key can be given an expiry and a scope, either a
 list of models or a pool, and the scope is checked by the coordinator at the
 moment the model is resolved.
 
-## One model at a time
+## Several models at once
 
-This release serves one model per deployment. Asking to serve a second is
-refused, with the name of what is running and the command to stop it, rather
-than silently replacing something that requests are arriving for.
+Serve as many models as the machines' memory holds, each called by its own
+name in the request's `model`. A machine holds slices of several of them. A
+model that does not fit beside what runs is refused, with what runs, the memory
+each holds and the command that frees it: nothing running is unloaded to make
+room. `/v1/models` lists every served model a key may call.
 
 ## When something is wrong
 

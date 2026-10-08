@@ -35,7 +35,7 @@ reason, and the coordinator makes it visible.
 | Reads | GGUF | safetensors |
 | Splits across machines | no | yes |
 | Trains | no | yes |
-| CPU compute type | as quantised | float32 |
+| CPU compute type | as quantised | bfloat16 for a 16-bit file, float32 for a float32 one |
 | Architectures | what llama.cpp computes | the twenty it is proven on; any other is refused |
 
 Both ship inside the node-agent package with every dependency they import.
@@ -52,10 +52,13 @@ and each is proven by a test that computes a model of it whole, in two slices
 and in three against transformers' own code; the package build runs that test
 with the libraries it ships.
 
-The last row has a consequence people meet in practice: on a CPU the reference
-backend computes in float32 whatever the file said, because CPU bfloat16 is
-slower than float32 on the hardware this product targets. A bfloat16 file
-therefore doubles when it loads, and the memory estimate accounts for it.
+The last row has a consequence people meet in practice: a bfloat16 file stays
+at its size on disk when it loads on a CPU, and the memory estimate counts it so.
+Until 1.4.0 it was computed in float32 and doubled. Measured on an AVX2 CPU,
+bfloat16 is 1.5 to 1.8 times faster than float32, gives the same most likely
+next token, and greedy text can part from float32's after a dozen tokens.
+Training and the jobs that score a corpus stay in float32 on a CPU.
+`DIFFUSE_DTYPE=f32` on a node restores float32 serving there.
 
 ## Document extraction
 

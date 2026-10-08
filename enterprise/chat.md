@@ -65,8 +65,15 @@ which commands run where, because they are different programs:
 Those two machines can be the same machine. Nothing about this requires them to
 be separate, and a single workstation running both is a supported shape.
 
-The chat host needs Docker with the compose plugin, and network access to your
-coordinator's `/v1` port.
+The chat host needs network access to your coordinator's `/v1` port, `git`,
+and **Docker Engine with its compose plugin**. Install Docker first, as
+[Docker's own page](https://docs.docker.com/engine/install/) says for your
+distribution; on Debian or Ubuntu, once Docker's repository is added:
+
+```bash
+sudo apt install docker-ce docker-compose-plugin
+docker compose version
+```
 
 ## Getting the tooling
 
@@ -93,7 +100,7 @@ Fill in three values, all of which come from your deployment:
 
 | value | where it comes from |
 |---|---|
-| the `/v1` endpoint | your coordinator's host and API port, e.g. `https://coordinator.internal:8443/v1` |
+| the `/v1` endpoint | your coordinator's private address and API port, e.g. `https://10.0.1.1:8443/v1` |
 | the path to `ca.crt` | copy `/etc/diffuse/ca.crt` from the coordinator to this machine |
 | a credential | created on the coordinator, in the next step |
 
@@ -101,6 +108,11 @@ The certificate authority file is world-readable on the coordinator on purpose:
 it is a public certificate, and it is what lets the chat interface verify that
 it is talking to your deployment rather than to something that answers on the
 same address.
+
+When the coordinator is on the chat host itself, leave the endpoint empty:
+`up` takes a private address of the machine that the coordinator's certificate
+names, which is what a container can reach, and says which. The example
+address in `.env.example` is not a default: `up` refuses it.
 
 `./diffuse-chat up` writes the rest of `.env` itself, including LibreChat's own
 secrets and the service account it uses to own the shared agent, and it creates
@@ -129,64 +141,54 @@ you, so a port left open does not become an open sign-up page.
 
 ## The enterprise profile
 
-Two commands **on the coordinator**. The first issues a gateway credential, the
-only kind allowed to say which person a request is for; the second tells the
-deployment who those people are:
+One command **on the coordinator**: it issues a gateway credential, the only
+kind allowed to say which person a request is for.
 
 ```bash
 # on the coordinator host
 diffuse-coordinator apikey create --name chat --act-as
-diffuse-coordinator identity import users.csv
 ```
 
-Then, on the chat host, from inside the cloned repository:
+Put it in `.env` as `DIFFUSE_GATEWAY_TOKEN`, then, on the chat host, from inside
+the cloned repository:
 
 ```bash
 ./diffuse-chat up --enterprise
+./diffuse-chat users import users.csv
 ./diffuse-chat doctor
 ```
 
-Registration is closed in this profile: accounts are not created here, they are
-imported on the coordinator. Somebody who signs in to the chat interface but is
-not in `users.csv` reaches the endpoint and is refused there, which is the
-correct place for that decision to be made.
+Registration is closed in this profile. Somebody who is not enrolled on the
+coordinator and signs in anyway reaches the endpoint and is refused there, which
+is the correct place for that decision to be made.
 
-### What goes in users.csv
+### Accounts: two ways
 
-Four columns, in this order. The header line is optional: it is skipped when its
-first field is `subject`, and a file without one is read from its first line.
-Blank lines and lines beginning with `#` are ignored, so the comments below can
-stay in the file you keep.
+**From a list, by the operator.** `users.csv` has one person per line:
 
 ```csv
-# subject,address,models,pool
-#
-# subject  the stable identifier your chat interface knows a person by, not
-#          their address. It is what the gateway asserts, so it has to match
-#          exactly. Required: a row without one is refused, by line number.
-# address  what an operator reads in `identity list`. Optional, and never used
-#          for authorisation. Quote the field if it contains a comma.
-# models   the models this person may call, separated by `;`. Empty means
-#          every model this deployment serves.
-# pool     restrict them to one pool. Empty means no restriction.
-subject,address,models,pool
-6a8edf7b6bc7078da8fac79b,marie@klinik.example,,
-6a8edf7b6bc7078da8fac7a4,jonas@klinik.example,patienten-7b,
-6a8edf7b6bc7078da8fac7b1,"Weber, Anke <anke@klinik.example>",allgemein;patienten-7b,lab
+email,name,password
+marie@klinik.example,Marie Weber,
+jonas@klinik.example,Jonas Brandt,chosen-by-you
 ```
 
-**`subject` is the identifier, not the address.** It is whatever your chat
-interface uses as a stable user id, and it is what the gateway sends in the
-`X-Diffuse-User-Id` header. An address that changes when somebody marries is not
-a stable identifier, which is why the two are separate columns and only the
-first one decides anything.
+`users import` creates each chat account, with a generated password when the
+column is empty, shown once at the end for you to hand over. It then enrols
+those people on the coordinator: directly when the coordinator is this machine,
+otherwise it writes `identities.csv` beside your file and prints the
+[`identity import`](./reference/cli/identity-import.md) command to run on the
+coordinator. `users add <email> <name>` does the same for one person,
+`users list` shows the accounts, and `users disable <email>` refuses every
+request for a person on the coordinator while keeping their history.
 
-Running the import again updates people rather than duplicating them, and it
-never re-enables somebody an operator disabled.
+**Open registration for your email domain.** Not in 1.4.0. An address is
+chosen by the person who signs up, so admitting people by their domain needs
+the address to be verified first, by an email service or an identity provider;
+how is a decision still open. Until then, accounts come from the list.
 
-The same table is in **[the CLI reference](./reference/cli/identity-import.md)**,
-generated from the binary, and a test asserts the example above is read the way
-this page describes it.
+The person's stable identifier, not their address, is what the gateway asserts
+and what the audit trail is keyed on; the address is shown beside it, in
+`identity list` and in the trail.
 
 ## Running it
 

@@ -77,6 +77,33 @@ The version is not in the filename; it is in the package and in the release
 tag. `dpkg -I diffuse-coordinator_amd64.deb | grep Version` says which one you
 have.
 
+## First, a host firewall
+
+Turn the firewall on **before** you install, on every machine. The services
+listen on the machine's private addresses and on the loopback, never on a public
+address unless you configure it, and the install says so when no firewall is
+active. A firewall is the second wall, and on a machine with a public address it
+is the one you want up first:
+
+```bash
+sudo ufw allow OpenSSH
+sudo ufw enable
+```
+
+The packages then let in the machine's own local networks on their ports, and
+nothing else: `sudo diffuse-coordinator firewall status` says which networks and
+why, and [Network and ports](/enterprise/network) says which port each machine
+needs.
+
+::: tip Clouds that give each machine a /32 (Hetzner Cloud, and others)
+The private address is a `/32` and the private network is reached through a
+route. `local` reads that route and lets in the network it reaches, for
+example `10.0.0.0/16`, not only the machine itself. Check it with
+`firewall status`. If it names only the machine, name the network yourself:
+`sudo diffuse-coordinator firewall open --from 10.0.0.0/16`, and the same on
+each node with `diffuse-node-agent`.
+:::
+
 ## Two commands
 
 On the machine that will coordinate:
@@ -161,6 +188,13 @@ This node is in the pool.
 
 `enroll` writes the identity, hands it to the service user, starts the agent and
 waits to see it registered. Running it twice does nothing the second time.
+
+The coordinator's address is written to `/etc/diffuse/agent.toml`
+(`coordinator_endpoint`, port 7443, and `enrol_endpoint`, port 7444).
+[`config show`](/enterprise/reference/agent-cli/config-show) prints what the
+agent uses, and
+[`config set-coordinator`](/enterprise/reference/agent-cli/config-set-coordinator)
+changes it after checking that a coordinator answers there.
 
 ## What next
 
@@ -315,12 +349,13 @@ a different name, either give it the old name in DNS or re-enrol each node.
 
 ```bash
 sudo apt purge diffuse-coordinator diffuse-node-agent
-sudo rm -rf /var/lib/diffuse-coordinator /var/lib/diffuse-node-agent
 ```
 
-`purge` removes the software and the configuration it owns. The second line is
-the deployment itself, which belongs to you rather than to the package manager,
-so nothing removes it on your behalf.
+`remove` stops the services and takes away the firewall rules the packages
+added for their own ports. `purge` also deletes the configuration and the
+deployment itself: the certificate authority, the accounts, the audit trail, the
+datasets and the models. Copy the audit trail first if you need it. The
+`diffuse` system user stays.
 
 A half-cleaned machine is the one failure worth naming: the enrolment authority
 and the service certificates are removed by different commands, and if only one

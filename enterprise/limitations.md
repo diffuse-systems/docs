@@ -14,11 +14,12 @@ model on one machine that could hold it.
 There is no tensor parallelism in this release. Multiple cards on one machine
 hold more; they do not serve one request faster.
 
-## One model at a time, per deployment
+## Several models, and nothing evicted
 
-Asking to serve a second is refused, with the name of what is running and the
-command to stop it. Serving several models concurrently is planned and not
-built.
+Several models are served at once, on the same machines or on different ones,
+as far as their memory goes. Nothing running is unloaded to make room: a model
+that does not fit beside the others is refused, with what runs, the memory each
+holds and the command that frees it. There are no priorities between models.
 
 ## A GGUF is never split
 
@@ -32,7 +33,11 @@ suggesting more machines.
 A quantised file has discarded the precision a gradient step needs. Since every
 catalogue entry is GGUF, fine-tuning a catalogue model is refused at creation.
 
-## LoRA only
+## LoRA only, on one machine
+
+A training run uses one machine: the model, its adapters and a step's
+activations must fit there. LoRA pipelined over several machines is designed
+and not built, so a model served split cannot be fine-tuned.
 
 Full fine-tuning is not supported, and on a machine park it would not work: the
 measured contrast is 176 MB against 30.4 GB of network per step for a 7B at

@@ -67,8 +67,9 @@ machine that has it.
 for any single machine and a GGUF is never split. Take the publisher's
 safetensors.
 
-**"this deployment already serves X"**: one model at a time.
-`deployment rm <id>` first.
+**"Already running in this pool, and kept"**: the model does not fit beside
+what runs, and nothing is unloaded on its own. The lines under it name each
+deployment and its memory; `deployment rm <id>` frees one.
 
 **"no model X. Acquire it first"** with a model you are sure you have: you are
 probably typing the hub reference and it was filed under a key. The refusal now
