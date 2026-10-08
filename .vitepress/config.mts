@@ -148,6 +148,7 @@ export default defineConfig({
             items: [
               { text: 'Surfaces and threat model', link: '/enterprise/security' },
               { text: 'What has been verified', link: '/enterprise/verified' },
+              { text: 'Measured on real machines', link: '/enterprise/measured' },
             ],
         },
         {
