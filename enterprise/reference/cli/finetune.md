@@ -32,6 +32,7 @@ diffuse-coordinator finetune <MODEL> <FILE> [OPTIONS]
 | `--learning-rate <LEARNING_RATE>` | number | - | Step size |
 | `--batch <BATCH>` | integer | - | Examples per step |
 | `--max-seq-len <MAX_SEQ_LEN>` | integer | - | Tokens per example. Taken from the longest row by default |
+| `--gradient-checkpointing` | switch | - | Trade compute for memory: about 40% of the activation term, at roughly 30% more time per step |
 
 And the [connection options](index.md#connection-options).
 

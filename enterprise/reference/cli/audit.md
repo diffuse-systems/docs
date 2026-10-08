@@ -62,7 +62,7 @@ diffuse-coordinator audit [OPTIONS]
 
 | flag | type | default | description |
 |---|---|---|---|
-| `--actor <ACTOR>` | text | - | Substring of the actor, e.g. `ops-laptop` or `apikey/EF61VQ4R` |
+| `--actor <ACTOR>` | text | - | Part of the actor: a certificate, a key, a subject or the address imported for it, e.g. `ops-laptop`, `apikey/EF61VQ4R` or `marie@` |
 | `--user <USER>` | text | - | Alias for `--actor`, for the spelling the north star uses |
 | `--action <ACTION>` | text | - | Exact action, e.g. `model.serve` or `node.enrol` |
 | `--object <OBJECT>` | text | - | Substring of the object acted on |
@@ -89,9 +89,9 @@ $ diffuse-coordinator audit --action inference --limit 3
 ```
 
 ```
-TIME                  ACTOR                                       ACTION     OBJECT      RESULT   DETAIL
-2026-08-26 10:41:02Z  identity/6a8edf7b… via apikey/4KPFWJV8      inference  qwen2.5-3b  allowed  tokens_in=24 tokens_out=96 latency_ms=1902
-2026-08-26 10:39:55Z  apikey/8QW2M4ZP                             inference  qwen2.5-3b  allowed  tokens_in=51 tokens_out=64 latency_ms=1204
+TIME                  ACTOR                                                          ACTION     OBJECT      RESULT   DETAIL
+2026-08-26 10:41:02Z  identity/6a8edf7b… (marie@uni-example.de) via apikey/4KPFWJV8  inference  qwen2.5-3b  allowed  tokens_in=24 tokens_out=96 latency_ms=1902
+2026-08-26 10:39:55Z  apikey/8QW2M4ZP                                                inference  qwen2.5-3b  allowed  tokens_in=51 tokens_out=64 latency_ms=1204
 ```
 
 ```bash
@@ -108,8 +108,8 @@ $ diffuse-coordinator audit --from 2026-07-01 --to 2026-10-01 --class change,den
 ```
 
 ```
-at,at_unix_ms,class,actor,actor_id,role,action,object,result,reason,via,context
-2026-07-01T06:02:11.410Z,1782885731410,change,user/marie,acc_4YCTR0ECX33D4VM5,operator,model.serve,qwen2.5-3b,allowed,"placed on two machines, each with room",,"{""nodes"":""node-0,node-1""}"
+at,at_unix_ms,class,actor,actor_id,role,action,object,result,reason,via,context,actor_address
+2026-07-01T06:02:11.410Z,1782885731410,change,user/marie,acc_4YCTR0ECX33D4VM5,operator,model.serve,qwen2.5-3b,allowed,"placed on two machines, each with room",,"{""nodes"":""node-0,node-1""}",
 48213 audit entries exported.
 ```
 
@@ -118,7 +118,7 @@ $ diffuse-coordinator audit --since 1d --output jsonl
 ```
 
 ```
-{"action":"model.serve","actor":"user/marie","actor_id":"acc_4YCTR0ECX33D4VM5","at":"2026-08-26T10:41:02.118Z","at_unix_ms":1787820062118,"class":"change","context":{"nodes":"node-0,node-1"},"object":"qwen2.5-3b","reason":"placed on two machines, each with room","result":"allowed","role":"operator","via":""}
+{"action":"model.serve","actor":"user/marie","actor_address":"","actor_id":"acc_4YCTR0ECX33D4VM5","at":"2026-08-26T10:41:02.118Z","at_unix_ms":1787820062118,"class":"change","context":{"nodes":"node-0,node-1"},"object":"qwen2.5-3b","reason":"placed on two machines, each with room","result":"allowed","role":"operator","via":""}
 1 audit entries exported.
 ```
 

@@ -31,16 +31,18 @@ sudo diffuse-coordinator deployment rm qwen2.5-3b-nere9 && sudo diffuse-coordina
 [`deployment list`](deployment-list.md) · [`deployment rm`](deployment-rm.md) ·
 [`model serve`](model-serve.md)
 
-### Serve another model instead
+### Serve another model beside it
 
-One model is served at a time. Take the current one off, then place the next:
+Several models are served at once, as far as the machines' memory goes. A
+model that does not fit beside what runs is refused, with what runs and the
+command that frees it; nothing is unloaded on its own:
 
 ```bash
-sudo diffuse-coordinator deployment rm qwen2.5-3b-nere9
 sudo diffuse-coordinator model serve berichte-7b --pool lab
+sudo diffuse-coordinator deployment rm qwen2.5-3b-nere9
 ```
 
-[`deployment rm`](deployment-rm.md) · [`model serve`](model-serve.md). The
+[`model serve`](model-serve.md) · [`deployment rm`](deployment-rm.md). The
 weights stay installed until [`model rm`](model-rm.md).
 
 ## Synopsis

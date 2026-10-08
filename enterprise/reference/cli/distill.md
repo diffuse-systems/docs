@@ -33,6 +33,7 @@ diffuse-coordinator distill <CORPUS> [OPTIONS]
 | `--epochs <EPOCHS>` | integer | `1` | Passes over the corpus. One is usually right for distillation: the soft labels carry far more signal per example than hard ones |
 | `--learning-rate <LEARNING_RATE>` | number | `0.0001` | Optimiser step size. Lower it if the loss moves erratically; the default is the one design 009 measured on corpora of this shape |
 | `--checkpoint-every-steps <CHECKPOINT_EVERY_STEPS>` | integer | `20` | How often the run writes a checkpoint it could resume from. Every checkpoint costs disk and a pause; a long run wants them, a short one does not |
+| `--gradient-checkpointing` | switch | - | Trade compute for memory: about 40% of the activation term, at roughly 30% more time per step |
 
 And the [connection options](index.md#connection-options).
 

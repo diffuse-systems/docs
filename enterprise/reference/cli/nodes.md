@@ -12,7 +12,7 @@ diffuse-coordinator nodes [OPTIONS]
 
 | flag | type | default | description |
 |---|---|---|---|
-| `--wide` | switch | - | Show the policy each node carries and when its certificate expires |
+| `--wide` | switch | - | Show the policy each node carries, when its certificate expires, and what its slice does. TOK/S is tokens per second while generating, idle time excluded |
 | `--output <OUTPUT>` | one of `table`, `json` | `table` | Output format |
 
 And the [connection options](index.md#connection-options).
