@@ -108,6 +108,12 @@ Give developers `/etc/diffuse/ca.crt` and any OpenAI client works unchanged. The
 file is world-readable on purpose: it is a public certificate, and making
 developers ask an administrator for it was friction with no security in it.
 
+Since 1.5.0 that includes coding agents: [tools](/enterprise/api/tools),
+[structured outputs](/enterprise/api/structured-outputs),
+[reasoning](/enterprise/api/reasoning), the [Responses API](/enterprise/api/responses)
+and [embeddings](/enterprise/api/embeddings). [Compatibility](/enterprise/compatibility)
+lists the clients that were run against it, and how to configure each.
+
 ## API keys
 
 ```bash
@@ -137,10 +143,12 @@ Shown once, stored hashed. A key can be given an expiry and a scope, either a
 list of models or a pool, and the scope is checked by the coordinator at the
 moment the model is resolved.
 
-## Several models at once
+## Several models at once, and several people
 
-Serve as many models as the machines' memory holds, each called by its own
-name in the request's `model`. A machine holds slices of several of them. A
+Several people use one model at once in one batch, and the others wait in a
+queue when it is full: [engines and concurrency](/enterprise/engines). Serve as many models as
+the machines' memory holds, each called by its own name in the request's
+`model`. A machine holds slices of several of them. A
 model that does not fit beside what runs is refused, with what runs, the memory
 each holds and the command that frees it: nothing running is unloaded to make
 room. `/v1/models` lists every served model a key may call.

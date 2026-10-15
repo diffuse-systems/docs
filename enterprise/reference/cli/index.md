@@ -145,6 +145,7 @@ Inspect and tear down deployments
 | command | what it does |
 |---|---|
 | [`deployment list`](deployment-list.md) | List deployments and their slices |
+| [`deployment show`](deployment-show.md) | One deployment: its engine, max batch, context, placement and slices |
 | [`deployment rm`](deployment-rm.md) | Tear a deployment down |
 
 ## [`audit`](audit.md)

@@ -62,6 +62,7 @@ adapter answers as `<model>-<adapter>` and not under the base name.
 | 404 | `model_not_found` | nothing of that name is served. `GET /v1/models` lists what is |
 | 429 | `rate_limit_exceeded` | this key's limit. `Retry-After` says when |
 | 429 | `capacity` | every machine is busy. Not a fault |
+| 429 | `queue_timeout` | the request waited for a place in the batch longer than the deployment allows. Not a fault; retry after `Retry-After` |
 | 502 | `generation_interrupted` | the machine computing the answer stopped partway; retry the request |
 | 503 | `model_loading` | still loading; retry in a few seconds |
 | 503 | `node_unavailable` | a machine the model needs is away, restarting or unreachable; the message says whether to retry |

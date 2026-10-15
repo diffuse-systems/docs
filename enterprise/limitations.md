@@ -21,6 +21,44 @@ as far as their memory goes. Nothing running is unloaded to make room: a model
 that does not fit beside the others is refused, with what runs, the memory each
 holds and the command that frees it. There are no priorities between models.
 
+## The API: what is refused, and what is not kept
+
+Every field of the OpenAI API this deployment cannot honour is refused by name,
+never ignored. [The API overview](/enterprise/api/) lists what is served. Three
+things are refused on purpose:
+
+- `previous_response_id`, `conversation` and `store: true` in the Responses API:
+  answering them means keeping responses, and this product keeps no content.
+- The tools OpenAI runs itself (web search, file search, computer use, code
+  interpreter): nothing here runs them.
+- Images: no vision model is served yet.
+
+On the reference backend (safetensors on a CPU, and every split model), tools
+work with Qwen-style templates only, and structured outputs, `logprobs`, `n`
+and the sampling extras are refused. GGUF models on llama.cpp have all of them.
+
+## A request stops within one prompt batch, not instantly
+
+A generation whose client left, whose key was revoked or whose deployment was
+removed stops at the next token while it is answering, which is measured at
+under two seconds. While llama.cpp is still reading a long prompt it finishes
+the batch of 512 tokens it is computing first: a few seconds on a small model
+on a CPU, longer on a large one.
+
+## vLLM is a preview, and needs an NVIDIA card
+
+vLLM serves safetensors models on NVIDIA cards, from the `cuda` agent package
+(driver 580.65.06 or later). In 1.5.0 it is a [preview](/enterprise/vllm):
+tested against a simulated GPU, not yet measured on one. It runs one model on
+one machine (several GPUs of that machine together, never several machines),
+and it calls tools only for the Qwen, Llama 3 and Mistral families. It listens
+on a loopback port with a key, not on a unix socket: a local user who can read
+the agent's environment can reach it.
+
+It is not used on a CPU: its documentation recommends AVX-512 there, and its
+published CPU build needs a newer glibc than this product supports. GGUF models
+run on llama.cpp on the CPU in both packages.
+
 ## A GGUF is never split
 
 Whatever the pool size. The backend that would execute a slice loads a model
@@ -71,12 +109,12 @@ and Celeron parts sold well after 2013 have AVX2 switched off.
 RPM packaging for RHEL and SUSE is built but not published. There is no Windows
 or macOS agent.
 
-## No published performance figures
+## Performance figures only where measured
 
-Deliberately, until they are measured on hardware we can name. Throughput
-depends on the model, the quantisation, the context, the accelerator and the
-network between machines, and a number from a developer's workstation would be
-marketing.
+[Measured on real machines](/enterprise/measured) has what was measured, on
+hardware named on the page, with its conditions. Throughput depends on the
+model, the quantisation, the context, the accelerator, the number of people at
+once and the network between machines; nothing else on this site is a figure.
 
 ## Not a multi-tenant boundary
 
@@ -104,6 +142,6 @@ radius stops at enrolment rather than reaching the deployment's own identity.
 
 ## Things that are planned
 
-Serving several models at once. Continuous batching and a drain for rolling
-restarts. Replicas of a slice for availability. RPM packaging. Vision. None of
-these are in this release, and none of them are dates.
+A drain for rolling restarts. Replicas of a slice for availability. RPM
+packaging. Vision. Keeping responses for `previous_response_id`, which is an
+open decision. None of these are in this release, and none of them are dates.

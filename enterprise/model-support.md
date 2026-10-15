@@ -23,15 +23,21 @@ Is the model a GGUF file?
 Everything that is served can also be fine-tuned and distilled, with the
 restrictions noted under [fine-tuning](#what-fine-tuning-and-distillation-need).
 
-## Two backends, two rules
+## Three engines, three rules
 
-**A GGUF file** is computed by llama.cpp, the fast backend, whole on one
-machine. Which architectures it computes is llama.cpp's list, and the catalogue
+**A GGUF file** is computed by llama.cpp's server, whole on one machine, with
+several answers at once (see [engines and concurrency](/enterprise/engines)). Which architectures it computes is llama.cpp's list, and the catalogue
 entries are the ones this build verified by asking each a question it cannot
 answer by luck.
 
-**A safetensors model** is computed by the reference backend, which is what can
-hold part of a model, and **only for architectures it has been proven on**:
+**A safetensors model on an NVIDIA card**, with the `cuda` agent package, is
+computed by vLLM when it fits in the card's memory, for the architectures vLLM
+supports. Tools work for Qwen 2.5, Qwen 3, Granite and Phi 4 mini; vLLM's
+reasoning parser separates Qwen 3's and Granite's reasoning.
+
+**Any other safetensors model** is computed by the reference backend, which is
+what can hold part of a model, and **only for architectures it has been proven
+on**:
 
 | Dense | Mixture of experts |
 |---|---|
@@ -164,8 +170,8 @@ rather not hold in full precision.
 | | |
 |---|---|
 | CPU | supported; the reference backend computes a bfloat16 or float16 file in bfloat16, at its size on disk, and a float32 file in float32. Measured against float32: half the memory, 1.5 to 1.8 times faster, the same most likely next token, greedy text that can part after a dozen tokens. `DIFFUSE_DTYPE=f32` on a node restores float32 there |
-| NVIDIA, whole model in VRAM | supported |
-| NVIDIA, partial offload | supported; the layers that fit go to the card, the rest stay in system memory |
+| NVIDIA, whole model in VRAM | supported: vLLM for safetensors with the `cuda` package, the reference backend otherwise. GGUF models stay on llama.cpp on the CPU, which is built without CUDA in 1.5.0 |
+| NVIDIA, partial offload | supported on the in-process llama.cpp backend of agents before 1.5.0; on 1.5.0 a GGUF runs on the CPU |
 | Mixed CPU and GPU pipelines | supported; a pool of unlike machines is the case this product was built for |
 | Multiple cards on one machine | supported for holding a larger model; a request is served by one card at a time, since there is no tensor parallelism in this release |
 
@@ -173,18 +179,17 @@ That last row is worth reading twice: more cards hold more, they do not make one
 request faster.
 
 ::: tip Performance figures
-None are published here. Throughput and latency depend on the model, the
-quantisation, the context, the accelerator and the network between machines, and
-a number measured on a developer's workstation would be marketing rather than
-information. Figures will be published when they have been measured on
-representative hardware, with the hardware named.
+[Measured on real machines](/enterprise/measured) has the figures that were
+measured, with the hardware and the conditions. None appear anywhere else.
 :::
 
 ## Summary table
 
 | Situation | Result |
 |---|---|
-| GGUF, fits on one machine | **Runs**, whole, on llama.cpp |
+| GGUF, fits on one machine | **Runs**, whole, on llama.cpp, several answers in one batch |
+| GGUF embedding model (`qwen3-embedding:0.6b`) | **Runs** on llama.cpp, for `/v1/embeddings` only |
+| Safetensors on an NVIDIA card, `cuda` package, fits in VRAM | **Runs** on vLLM |
 | GGUF, too large for any machine, or asked to split | **Refused**, the format given as the reason |
 | Safetensors, a proven architecture, fits on one machine | **Runs**, whole |
 | Safetensors, a proven architecture, too large, `--allow-split` | **Runs**, split by layer, experts of a layer kept together |

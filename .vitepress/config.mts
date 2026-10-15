@@ -128,9 +128,23 @@ export default defineConfig({
           text: 'Using it',
           items: [
             { text: 'Serving', link: '/enterprise/serving' },
+            { text: 'Engines and concurrency', link: '/enterprise/engines' },
+            { text: 'vLLM engine (preview)', link: '/enterprise/vllm' },
+            { text: 'Compatibility', link: '/enterprise/compatibility' },
             { text: 'Chat interface', link: '/enterprise/chat' },
             { text: 'Fine-tuning', link: '/enterprise/fine-tuning' },
             { text: 'Distillation', link: '/enterprise/distillation' },
+          ],
+        },
+        {
+          text: 'The API',
+          items: [
+            { text: 'Overview', link: '/enterprise/api/' },
+            { text: 'Tools', link: '/enterprise/api/tools' },
+            { text: 'Structured outputs', link: '/enterprise/api/structured-outputs' },
+            { text: 'Reasoning', link: '/enterprise/api/reasoning' },
+            { text: 'Responses', link: '/enterprise/api/responses' },
+            { text: 'Embeddings', link: '/enterprise/api/embeddings' },
           ],
         },
         {

@@ -56,6 +56,7 @@ diffuse-coordinator deployment <COMMAND>
 | command | what it does |
 |---|---|
 | [`list`](deployment-list.md) | List deployments and their slices |
+| [`show`](deployment-show.md) | One deployment: its engine, max batch, context, placement and slices |
 | [`rm`](deployment-rm.md) | Tear a deployment down |
 
 ---

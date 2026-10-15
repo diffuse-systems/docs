@@ -24,6 +24,9 @@ diffuse-coordinator model serve <MODEL_KEY> [OPTIONS]
 | `--nodes <NODES>` | integer | `0` | Split across exactly this many machines, as a pipeline |
 | `--context <CONTEXT>` | integer | `0` | Context the memory estimate is made against |
 | `--allow-split` | switch | - | Permit a pipeline: across `--nodes` machines when given, and otherwise as the fallback when no single machine holds the model |
+| `--engine <ENGINE>` | one of `auto`, `llama`, `vllm`, `reference` | `auto` | The engine: auto chooses from the format and the machine (GGUF on llama-server, safetensors on vLLM where an NVIDIA GPU and vLLM admit it, otherwise reference) |
+| `--max-batch <SLOTS>` | integer | `0` | Most sequences decoded together, on every engine. By default as many as the memory left for KV caches holds at the context, at most 16 |
+| `--reasoning <REASONING>` | one of `separate`, `drop` | - | What becomes of a model's reasoning: `separate` puts it in `reasoning_content`, `drop` removes it from the answer |
 
 And the [connection options](index.md#connection-options).
 
