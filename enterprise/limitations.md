@@ -48,7 +48,7 @@ on a CPU, longer on a large one.
 ## vLLM is a preview, and needs an NVIDIA card
 
 vLLM serves safetensors models on NVIDIA cards, from the `cuda` agent package
-(driver 580.65.06 or later). In 1.5.0 it is a [preview](/enterprise/vllm):
+(an NVIDIA driver of branch R570 or later). In 1.5.0 it is a [preview](/enterprise/vllm):
 tested against a simulated GPU, not yet measured on one. It runs one model on
 one machine (several GPUs of that machine together, never several machines),
 and it calls tools only for the Qwen, Llama 3 and Mistral families. It listens
@@ -57,7 +57,8 @@ the agent's environment can reach it.
 
 It is not used on a CPU: its documentation recommends AVX-512 there, and its
 published CPU build needs a newer glibc than this product supports. GGUF models
-run on llama.cpp on the CPU in both packages.
+run on llama.cpp in both packages, on the card with the `cuda` package when it
+holds them, on the CPU otherwise.
 
 ## A GGUF is never split
 

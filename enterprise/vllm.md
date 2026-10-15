@@ -7,21 +7,22 @@ it. Try it on a machine you can spare, and tell us what you see.
 
 ## What you need
 
-- The `cuda` node-agent package on the machine with the GPU. It carries vLLM
-  0.31.0 and the PyTorch 2.13.0 it pins, built for CUDA 13.0, with their CUDA
-  libraries.
-- An **NVIDIA driver 580.65.06 or later** (`nvidia-smi` shows it). Nothing else
-  of CUDA is installed on the machine.
+- The `cuda` node-agent package on the machine with the GPU, with the
+  `diffuse-cuda-runtime` packages that carry its NVIDIA libraries. It carries
+  vLLM 0.11.2 and the PyTorch 2.9.0 it pins, built for CUDA 12.8.
+- An **NVIDIA driver of branch R570 or later** (R570, R580, R595; `nvidia-smi`
+  shows it). Nothing else of CUDA is installed on the machine. Below R570 the
+  agent says so when it starts and keeps vLLM off.
 - A safetensors model whose architecture vLLM supports without remote code.
 
 ```bash
 nvidia-smi --query-gpu=index,name,memory.total,memory.free,driver_version --format=csv
-sudo apt install ./diffuse-node-agent_1.5.0_cuda_amd64.deb
+sudo apt install ./diffuse-node-agent_1.5.0_cuda_amd64.deb ./diffuse-cuda-runtime-*_1.5.0_amd64.deb
 sudo diffuse-coordinator nodes
 ```
 
 `nodes` shows the GPU and its memory, and the engines each machine runs with
-their versions (`vllm 0.31.0`).
+their versions (`vllm 0.11.2`).
 
 ## Choosing the engine
 

@@ -170,7 +170,7 @@ rather not hold in full precision.
 | | |
 |---|---|
 | CPU | supported; the reference backend computes a bfloat16 or float16 file in bfloat16, at its size on disk, and a float32 file in float32. Measured against float32: half the memory, 1.5 to 1.8 times faster, the same most likely next token, greedy text that can part after a dozen tokens. `DIFFUSE_DTYPE=f32` on a node restores float32 there |
-| NVIDIA, whole model in VRAM | supported: vLLM for safetensors with the `cuda` package, the reference backend otherwise. GGUF models stay on llama.cpp on the CPU, which is built without CUDA in 1.5.0 |
+| NVIDIA, whole model in VRAM | supported: vLLM for safetensors with the `cuda` package, the reference backend otherwise. GGUF models on llama.cpp's server, built for CUDA in the `cuda` package, when the card holds them |
 | NVIDIA, partial offload | supported on the in-process llama.cpp backend of agents before 1.5.0; on 1.5.0 a GGUF runs on the CPU |
 | Mixed CPU and GPU pipelines | supported; a pool of unlike machines is the case this product was built for |
 | Multiple cards on one machine | supported for holding a larger model; a request is served by one card at a time, since there is no tensor parallelism in this release |
