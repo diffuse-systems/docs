@@ -48,7 +48,7 @@ on a CPU, longer on a large one.
 ## vLLM is a preview, and needs an NVIDIA card
 
 vLLM serves safetensors models on NVIDIA cards, from the `cuda` agent package
-(an NVIDIA driver of branch R570 or later). In 1.5.0 it is a [preview](/enterprise/vllm):
+(an NVIDIA driver of branch R580 or later). In 1.5.0 it is a [preview](/enterprise/vllm):
 tested against a simulated GPU, not yet measured on one. It runs one model on
 one machine (several GPUs of that machine together, never several machines),
 and it calls tools only for the Qwen, Llama 3 and Mistral families. It listens
