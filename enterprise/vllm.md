@@ -8,8 +8,8 @@ it. Try it on a machine you can spare, and tell us what you see.
 ## What you need
 
 - The `cuda` node-agent package on the machine with the GPU, with the
-  `diffuse-cuda-runtime` packages that carry its NVIDIA libraries. It carries
-  vLLM 0.11.2 and the PyTorch 2.9.0 it pins, built for CUDA 12.8.
+  `diffuse-cuda-runtime` packages that carry PyTorch 2.9.0, Triton and the
+  NVIDIA libraries. It carries vLLM 0.11.2, built for CUDA 12.8.
 - An **NVIDIA driver of branch R570 or later** (R570, R580, R595; `nvidia-smi`
   shows it). Nothing else of CUDA is installed on the machine. Below R570 the
   agent says so when it starts and keeps vLLM off.
