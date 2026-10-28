@@ -348,14 +348,33 @@ a different name, either give it the old name in DNS or re-enrol each node.
 ## Starting over
 
 ```bash
-sudo apt purge diffuse-coordinator diffuse-node-agent
+sudo apt-get remove diffuse-coordinator diffuse-node-agent   # stops; keeps everything
+sudo apt-get purge diffuse-coordinator diffuse-node-agent    # erases everything the packages made
 ```
 
-`remove` stops the services and takes away the firewall rules the packages
-added for their own ports. `purge` also deletes the configuration and the
-deployment itself: the certificate authority, the accounts, the audit trail, the
-datasets and the models. Copy the audit trail first if you need it. The
-`diffuse` system user stays.
+Since 1.6.0, the Debian convention. `remove` stops the services and keeps
+`/etc/diffuse` (configuration, certificates and their keys, the licence),
+`/var/lib/diffuse-coordinator`, `/var/lib/diffuse-models`,
+`/var/lib/diffuse-node-agent`, the `diffuse` account and the firewall rules:
+an install after it is the same deployment, and what was running runs again.
+`purge` erases all of that, the rules `firewall open` wrote (rules somebody else
+wrote stay) and the `diffuse` account once neither package is left. Up to
+1.5.0, `remove` took the firewall rules away, and `purge` left `/etc/diffuse`
+and the account.
+
+**Purging the coordinator destroys its certificate authority**, so every node
+has to enrol again, and the audit trail goes with it. The package does not ask.
+Copy what you want to keep first, readable by root only:
+
+```bash
+sudo tar -C / -czf /root/diffuse-backup.tar.gz etc/diffuse var/lib/diffuse-coordinator
+sudo chmod 600 /root/diffuse-backup.tar.gz
+```
+
+After a purge, `find / -path /proc -prune -o -name '*diffuse*' -print` prints
+nothing of Diffuse. On a machine with `git` it prints
+`/usr/lib/git-core/mergetools/diffuse`: that file belongs to the package `git`
+(`dpkg -S` says so), for another program of the same name, and stays.
 
 A half-cleaned machine is the one failure worth naming: the enrolment authority
 and the service certificates are removed by different commands, and if only one
