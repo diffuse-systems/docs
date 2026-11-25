@@ -36,6 +36,43 @@ Through the chat interface, with two people asking different questions of qwen3:
 
 **What this does not show.** Several users at the same time, GPUs, and models larger than one machine on the fast backend were not measured.
 
+## On a GPU (1.6.0)
+
+On 25 November 2026 we installed Diffuse Enterprise 1.6.0 on one rented GPU machine with `sudo apt install ./*.deb`, enrolled the machine on itself, and loaded it from the same machine with the load script of the packages.
+
+**The machine.** One Hyperstack VM in CANADA-1: one NVIDIA L40 (48 GB), 28 vCPU, 58 GB of RAM, 100 GB of disk, Ubuntu 24.04. The image's R570 driver was replaced by 580.196.11 (CUDA 13.0). Packages of the tag v1.6.0 (121d72d), checksums verified.
+
+**Method.** Each client sends requests of 256 generated tokens, reasoning off, at a context of 16384. *Total* is the tokens per second of all clients together, *per client* that total divided by the clients, *TTFT p50* the median time to the first token. No request was answered 429 or 504.
+
+**Qwen3-32B, Q4_K_M** (`Qwen/Qwen3-32B-GGUF`), llama-server on the GPU, 6 conversations:
+
+| Clients | Total tok/s | Per client | TTFT p50 |
+|---|---|---|---|
+| 1 | 37.7 | 37.7 | 0.05 s |
+| 3 | 85.6 | 28.5 | 0.1 s |
+| 8 | 94.2 | 11.8 | 0.13 s |
+| 16 | 101.9 | 6.4 | 14.4 s |
+
+**Qwen3-14B, bf16**, vLLM 0.31.0 (**preview**), 6 conversations at a time (`--max-num-seqs 6`), with two settings added by hand that 1.6.0 now makes itself:
+
+| Clients | Total tok/s | Per client | TTFT p50 |
+|---|---|---|---|
+| 1 | 28.9 | 28.9 | 0.06 s |
+| 3 | 83.4 | 27.8 | 0.1 s |
+| 8 | 111.2 | 13.9 | 0.11 s |
+| 16 | 148.1 | 9.3 | 9.3 s |
+
+**Qwen3.8-27B, UD-Q4_K_M** (`unsloth/Qwen3.8-27B-GGUF`, 15.4 GiB, architecture qwen35), llama-server on the GPU:
+
+| Clients | Total tok/s | Per client | TTFT p50 |
+|---|---|---|---|
+| 1 | 41.3 | 41.3 | 0.26 s |
+| 3 | 100.2 | 33.4 | 0.53 s |
+| 8 | 111.5 | 13.9 | 1.04 s |
+| 16 | 131.9 | 8.2 | 12.1 s |
+
+**What this does not show.** Several cards, several machines, replicas and several models at once were not measured on a GPU. The 16-client TTFT is mostly the wait for one of the 6 conversations to free; since this run, vLLM pages its KV cache and holds more.
+
 ## Fine-tuning
 
 `diffuse-coordinator finetune qwen2.5-0.5b-instruct /var/lib/diffuse/datasets/example.jsonl` chose LoRA r=16 for 20 epochs and ran 60 steps in 18 s on de-coordinator (loss 1.83 to 0.041). The adapter was then served on de-node-2, a different machine, without any manual step, and answered 31 tokens in 3.6 s with `finish_reason: stop`.
