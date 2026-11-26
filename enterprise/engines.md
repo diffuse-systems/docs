@@ -8,7 +8,7 @@ the ones who wait. Since 1.5.0.
 | Engine | Serves | On |
 |---|---|---|
 | `llamacpp` | GGUF models, whole | the CPU, both agent packages |
-| `vllm` | safetensors models, [preview](/enterprise/vllm) | an NVIDIA card, `cuda` agent package |
+| `vllm` | safetensors models, [details](/enterprise/vllm) | an NVIDIA card, `cuda` agent package |
 | `reference` | safetensors models, whole or split over machines | CPU or GPU |
 
 The engine follows the model's format and the machine it lands on:

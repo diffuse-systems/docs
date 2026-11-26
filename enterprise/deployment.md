@@ -60,18 +60,46 @@ These links always point at the newest release. They carry no version, so they
 do not change between releases and neither does anything you script against
 them.
 
+Take, in one directory, the files of the machine you install and nothing else:
+
+| Machine | Files |
+|---|---|
+| the coordinator | `diffuse-coordinator_amd64.deb` |
+| a node with no NVIDIA card | `diffuse-node-agent_cpu_amd64.deb` |
+| a node with an NVIDIA card | `diffuse-node-agent_cuda_amd64.deb`, `diffuse-cuda-runtime-1_amd64.deb`, `diffuse-cuda-runtime-2_amd64.deb`, `diffuse-cuda-runtime-3_amd64.deb`, `diffuse-cuda-runtime-4_amd64.deb` |
+
+A machine that is the coordinator and a node takes both rows. Never both agent
+files: they are two builds of the same package, `diffuse-node-agent`.
+
+For a coordinator and a node with no card:
+
 ```bash
 curl -fsSLO https://github.com/diffuse-systems/releases/releases/latest/download/diffuse-coordinator_amd64.deb
 curl -fsSLO https://github.com/diffuse-systems/releases/releases/latest/download/diffuse-node-agent_cpu_amd64.deb
 curl -fsSLO https://github.com/diffuse-systems/releases/releases/latest/download/SHA256SUMS
-
-# Check what you downloaded before you install it.
-sha256sum -c SHA256SUMS
 ```
 
-`sha256sum -c` prints `OK` per file. Anything else means the download is not
-what was published, and the answer is to fetch it again rather than to install
-it.
+For a node with an NVIDIA card (driver R580 or later):
+
+```bash
+for f in diffuse-node-agent_cuda_amd64.deb diffuse-cuda-runtime-1_amd64.deb diffuse-cuda-runtime-2_amd64.deb \
+         diffuse-cuda-runtime-3_amd64.deb diffuse-cuda-runtime-4_amd64.deb SHA256SUMS; do
+    curl -fsSLO https://github.com/diffuse-systems/releases/releases/latest/download/$f
+done
+```
+
+Then, in that directory, check what you downloaded and install it, with one
+command whatever the machine:
+
+```bash
+sha256sum --ignore-missing -c SHA256SUMS
+sudo apt install ./diffuse-*.deb
+```
+
+`sha256sum` prints `OK` per file you took. `--ignore-missing` because
+`SHA256SUMS` covers every published file and a machine takes only some.
+Anything else than `OK` means the download is not what was published, and the
+answer is to fetch it again rather than to install it.
 
 The version is not in the filename; it is in the package and in the release
 tag. `dpkg -I diffuse-coordinator_amd64.deb | grep Version` says which one you
@@ -253,7 +281,7 @@ curl -fsSLO https://github.com/diffuse-systems/releases/releases/latest/download
 sha256sum --ignore-missing -c SHA256SUMS
 ```
 
-`--ignore-missing` because `SHA256SUMS` covers all three published assets and
+`--ignore-missing` because `SHA256SUMS` covers every published asset and
 you have taken one. Carry both files across, check again after the copy, then:
 
 ```bash

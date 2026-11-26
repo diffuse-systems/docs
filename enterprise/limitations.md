@@ -45,11 +45,10 @@ under two seconds. While llama.cpp is still reading a long prompt it finishes
 the batch of 512 tokens it is computing first: a few seconds on a small model
 on a CPU, longer on a large one.
 
-## vLLM is a preview, and needs an NVIDIA card
+## vLLM needs an NVIDIA card
 
-vLLM serves safetensors models on NVIDIA cards, from the `cuda` agent package
-(an NVIDIA driver of branch R580 or later). In 1.5.0 it is a [preview](/enterprise/vllm):
-tested against a simulated GPU, not yet measured on one. It runs one model on
+[vLLM](/enterprise/vllm) serves safetensors models on NVIDIA cards, from the
+`cuda` agent package (an NVIDIA driver of branch R580 or later). It runs one model on
 one machine (several GPUs of that machine together, never several machines),
 and it calls tools only for the Qwen, Llama 3 and Mistral families. It listens
 on a loopback port with a key, not on a unix socket: a local user who can read
