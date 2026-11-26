@@ -129,6 +129,7 @@ export default defineConfig({
           items: [
             { text: 'Serving', link: '/enterprise/serving' },
             { text: 'Engines and concurrency', link: '/enterprise/engines' },
+            { text: 'Metrics', link: '/enterprise/metrics' },
             { text: 'vLLM engine (preview)', link: '/enterprise/vllm' },
             { text: 'Compatibility', link: '/enterprise/compatibility' },
             { text: 'Chat interface', link: '/enterprise/chat' },
