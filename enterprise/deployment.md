@@ -266,7 +266,7 @@ mutually authenticated TLS over the loopback.
 The intended case rather than an afterthought.
 
 The offline bundle is a tar archive containing both packages, the documents and
-the digests: about 275 MB. It contains no script: everything is installed by
+the digests: about 310 MB. It contains no script: everything is installed by
 the package manager, and the packages carry both inference backends with every
 dependency they import. Nothing is fetched at install time and nothing is
 fetched when a node is given a model.

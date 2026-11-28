@@ -31,8 +31,8 @@ it), and the cache directories vLLM writes, all under the agent's own state.
 When one is missing, `nodes --wide` says `vllm 0.31.0 (unusable: <the
 reason>)` and no vLLM deployment is placed there.
 
-**Nothing is compiled or downloaded on the machine.** The package carries
-FlashInfer's precompiled kernels, for sm80 to sm120.
+The package carries FlashInfer's precompiled kernels for sm80, sm89, sm90a,
+sm100a, sm103a and sm120f.
 
 ## Choosing the engine
 
