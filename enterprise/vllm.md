@@ -14,13 +14,13 @@ package. What it served on one NVIDIA L40 on 25 November 2026 is on
   agent says so when it starts and keeps vLLM off.
 - A safetensors model whose architecture vLLM supports without remote code.
 
-The files of the machine are `diffuse-node-agent_cuda_amd64.deb` and
-`diffuse-cuda-runtime-1_amd64.deb` to `diffuse-cuda-runtime-4_amd64.deb`, in
-one directory:
+The files of the machine, how to download and install them, and the sequence
+from an R570 driver are in
+[Deployment: a node with an NVIDIA card](/enterprise/deployment#a-node-with-an-nvidia-card).
+Then:
 
 ```bash
 nvidia-smi --query-gpu=index,name,memory.total,memory.free,driver_version --format=csv
-sudo apt install ./diffuse-*.deb
 sudo diffuse-coordinator nodes --wide
 ```
 

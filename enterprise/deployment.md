@@ -60,41 +60,74 @@ These links always point at the newest release. They carry no version, so they
 do not change between releases and neither does anything you script against
 them.
 
-Take, in one directory, the files of the machine you install and nothing else:
+Take, in one directory, the files of the machine you install and nothing else,
+then check them and install them with one command, whatever the machine.
+
+**Never the `cpu` and the `cuda` agent files in the same directory.** They are
+two builds of one package, `diffuse-node-agent`, and apt installs only one of
+them, without a warning: with the four `diffuse-cuda-runtime` files beside
+them, it installs the `cuda` one; without them, it refuses the install.
 
 | Machine | Files |
 |---|---|
-| the coordinator | `diffuse-coordinator_amd64.deb` |
 | a node with no NVIDIA card | `diffuse-node-agent_cpu_amd64.deb` |
-| a node with an NVIDIA card | `diffuse-node-agent_cuda_amd64.deb`, `diffuse-cuda-runtime-1_amd64.deb`, `diffuse-cuda-runtime-2_amd64.deb`, `diffuse-cuda-runtime-3_amd64.deb`, `diffuse-cuda-runtime-4_amd64.deb` |
+| a node with an NVIDIA card | `diffuse-node-agent_cuda_amd64.deb`, `diffuse-cuda-runtime-1_amd64.deb` to `diffuse-cuda-runtime-4_amd64.deb` |
+| the coordinator | `diffuse-coordinator_amd64.deb`, and the files of its node when it is a node too |
 
-A machine that is the coordinator and a node takes both rows. Never both agent
-files: they are two builds of the same package, `diffuse-node-agent`.
-
-For a coordinator and a node with no card:
+### A node with no NVIDIA card
 
 ```bash
-curl -fsSLO https://github.com/diffuse-systems/releases/releases/latest/download/diffuse-coordinator_amd64.deb
-curl -fsSLO https://github.com/diffuse-systems/releases/releases/latest/download/diffuse-node-agent_cpu_amd64.deb
-curl -fsSLO https://github.com/diffuse-systems/releases/releases/latest/download/SHA256SUMS
+for f in diffuse-node-agent_cpu_amd64.deb SHA256SUMS; do
+    curl -fsSLO https://github.com/diffuse-systems/releases/releases/latest/download/$f
+done
+sha256sum --ignore-missing -c SHA256SUMS
+sudo apt install ./diffuse-*.deb
 ```
 
-For a node with an NVIDIA card (driver R580 or later):
+### A node with an NVIDIA card
+
+The NVIDIA driver must be of branch **R580 or later** (R580, R595):
+`nvidia-smi` shows it. Nothing else of CUDA is installed on the machine. Below
+R580 the agent says so when it starts and keeps vLLM and the GPU off.
 
 ```bash
 for f in diffuse-node-agent_cuda_amd64.deb diffuse-cuda-runtime-1_amd64.deb diffuse-cuda-runtime-2_amd64.deb \
          diffuse-cuda-runtime-3_amd64.deb diffuse-cuda-runtime-4_amd64.deb SHA256SUMS; do
     curl -fsSLO https://github.com/diffuse-systems/releases/releases/latest/download/$f
 done
-```
-
-Then, in that directory, check what you downloaded and install it, with one
-command whatever the machine:
-
-```bash
 sha256sum --ignore-missing -c SHA256SUMS
 sudo apt install ./diffuse-*.deb
 ```
+
+**From R570 to R580, on Ubuntu 24.04 with NVIDIA's CUDA repository** (the image
+most clouds ship). Installing the R580 open driver over R570 stops on a file
+two packages claim: `trying to overwrite '/usr/lib/x86_64-linux-gnu/gbm/
+nvidia-drm_gbm.so', which is also in package libnvidia-extra-570`. This
+sequence goes through, and was run on an NVIDIA L40 on 2026-11-25:
+
+```bash
+sudo apt install -y nvidia-driver-580-open        # stops on libnvidia-gl-580
+sudo dpkg --purge --force-depends libnvidia-extra-570 libnvidia-common-570 nvidia-firmware-570
+sudo apt-get -f install -y
+sudo apt-get purge -y nvidia-fabricmanager-570
+sudo dpkg --purge libnvidia-compute-570 nvidia-dkms-570-open nvidia-kernel-common-570
+sudo reboot
+nvidia-smi                                         # 580.x, CUDA Version 13.0
+```
+
+### The coordinator
+
+```bash
+for f in diffuse-coordinator_amd64.deb SHA256SUMS; do
+    curl -fsSLO https://github.com/diffuse-systems/releases/releases/latest/download/$f
+done
+sha256sum --ignore-missing -c SHA256SUMS
+sudo apt install ./diffuse-*.deb
+```
+
+When the same machine is a node too, add the files of its node to the list,
+`diffuse-node-agent_cpu_amd64.deb` or the five of an NVIDIA card, and run the
+same commands in the same directory.
 
 `sha256sum` prints `OK` per file you took. `--ignore-missing` because
 `SHA256SUMS` covers every published file and a machine takes only some.
